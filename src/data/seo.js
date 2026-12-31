@@ -8,10 +8,10 @@ export const SITE_NAME = 'Team Runtime';
 export const SITE_SHORT_NAME = 'runtime';
 export const SITE_LOCALE = 'en_IN';
 
-export const OG_IMAGE_PATH = '/brand/runtime-banner.png';
-export const OG_IMAGE_WIDTH = 1600;
-export const OG_IMAGE_HEIGHT = 900;
-export const OG_IMAGE_ALT = 'Team Runtime wordmark over dark orange ember smoke';
+export const OG_IMAGE_PATH = '/brand/runtime-mark-512.png';
+export const OG_IMAGE_WIDTH = 512;
+export const OG_IMAGE_HEIGHT = 512;
+export const OG_IMAGE_ALT = 'Team Runtime r mark';
 export const LOGO_IMAGE_PATH = '/brand/runtime-logo-512.png';
 export const WORDMARK_IMAGE_PATH = '/brand/runtime-mark-512.png';
 
