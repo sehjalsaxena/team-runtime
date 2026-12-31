@@ -1,13 +1,17 @@
 import { el } from '../utils/dom.js';
 import { createDomeGallery } from '../components/DomeGallery.js';
 
-const GALLERY_IMAGES = Array.from({ length: 45 }, (_, i) => {
-  const num = String(i + 1).padStart(2, '0');
-  return {
-    src: `/images/gallery/iit-${num}.jpg`,
-    alt: `IIT Delhi RAKSHAM Hackathon moment ${num}`,
-  };
-});
+const EXCLUDED_GALLERY_INDICES = new Set([7, 13, 42, 43, 44]);
+
+const GALLERY_IMAGES = Array.from({ length: 45 }, (_, i) => i + 1)
+  .filter((n) => !EXCLUDED_GALLERY_INDICES.has(n))
+  .map((n) => {
+    const num = String(n).padStart(2, '0');
+    return {
+      src: `/images/gallery/iit-${num}.jpg`,
+      alt: `IIT Delhi RAKSHAM Hackathon moment ${num}`,
+    };
+  });
 
 export function renderGalleryPage() {
   let hudEl = null;
