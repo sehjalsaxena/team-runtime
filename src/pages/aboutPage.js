@@ -170,7 +170,7 @@ export function renderAboutPage() {
         [
           { num: '01', title: 'Explore', desc: 'Start with a problem worth solving, free of hype or unnecessary complexity.' },
           { num: '02', title: 'Design', desc: 'Shape the interface, information hierarchy, and user experience with intent.' },
-          { num: '03', title: 'Build', desc: 'Write clean, readable code in Kotlin, Python, or Vanilla JS/CSS.' },
+          { num: '03', title: 'Build', desc: 'Write clean, readable code in Kotlin, Swift, Python, or Vanilla JS/CSS.' },
           { num: '04', title: 'Ship', desc: 'Test against real scenarios, measure outcomes, and release working software.' },
         ].map((s) =>
           el(

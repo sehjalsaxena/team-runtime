@@ -355,14 +355,14 @@ export function renderProjectDetailPage({ slug }) {
         el('h2', { className: 'pj__h2', text: 'Two-way live sync between students and administrators.' }),
         ...project.overview.map((p) => el('p', { className: 'pj__p', text: p })),
         createPjCompare(
-          { title: 'Student Android App', shortLabel: 'Student App', items: project.ecosystemComparison.studentApp, accent: true },
+          { title: 'Student Mobile App (Android & iOS)', shortLabel: 'Student App', items: project.ecosystemComparison.studentApp, accent: true },
           { title: 'Admin Web Dashboard', shortLabel: 'Admin Web', items: project.ecosystemComparison.adminWeb }
         )
       ),
       createPjSection(
         '02',
         'Student App',
-        el('h2', { className: 'pj__h2', text: 'Material 3 Adaptive UI built for daily campus workflows.' }),
+        el('h2', { className: 'pj__h2', text: 'Native Android & iOS apps built for daily campus workflows.' }),
         createPjTiers(project.studentPillars)
       ),
       createPjSection(

@@ -312,28 +312,28 @@ export const PROJECTS = [
     title: 'DICE Mobile App',
     tagline: 'Official Student Companion & Admin Platform for DICE.',
     subtitle:
-      'A two-way real-time Android companion app and 19-module Admin Web Dashboard built for the Department of Interdisciplinary Courses in Engineering (DICE), Chitkara University.',
-    category: 'Mobile / Android',
+      'A two-way real-time Android and iOS companion app and 19-module Admin Web Dashboard built for the Department of Interdisciplinary Courses in Engineering (DICE), Chitkara University.',
+    category: 'Mobile / Android & iOS',
     filterCategories: ['Mobile'],
     shortDescription:
-      'Official DICE Student Companion Android App (Kotlin + Jetpack Compose) paired with a responsive 19-module Admin Web Dashboard featuring real-time sync, RBAC, and TOTP 2FA.',
+      'Official DICE Student Companion App (Android in Kotlin + Jetpack Compose, iOS in Swift) paired with a responsive 19-module Admin Web Dashboard featuring real-time sync, RBAC, and TOTP 2FA.',
     status: 'In Development',
     featured: false,
     organization: 'Department of Interdisciplinary Courses in Engineering (DICE)',
     institution: 'Chitkara University',
-    platform: 'Android 8.0+ · Admin Web',
+    platform: 'Android 8.0+ · iOS (Swift) · Admin Web',
     domain: 'Mobile & Full-Stack Platform',
     cover: {
       src: '/images/projects/dice-mobile-app/banner.jpg',
       alt: 'DICE Mobile App banner'
     },
-    technologies: ['Kotlin', 'Jetpack Compose', 'Material 3', 'Responsive Admin Web', 'Real-Time Sync', 'RBAC & TOTP 2FA'],
+    technologies: ['Kotlin', 'Jetpack Compose', 'Material 3', 'Swift', 'iOS', 'Responsive Admin Web', 'Real-Time Sync', 'RBAC & TOTP 2FA'],
     links: {},
     metadata: [
       { label: 'Project', value: 'DICE Student Companion & Admin' },
       { label: 'Organization', value: 'Department of Interdisciplinary Courses in Engineering' },
       { label: 'Institution', value: 'Chitkara University, Rajpura' },
-      { label: 'Platform', value: 'Android 8.0+ & Responsive Web' },
+      { label: 'Platform', value: 'Android 8.0+ · iOS (Swift) · Web' },
       { label: 'Design System', value: 'Material 3 Adaptive UI' },
       { label: 'Architecture', value: 'Two-Way Real-Time Sync' },
       { label: 'Scope', value: '9 Student Pillars · 19 Admin Modules' },
@@ -341,7 +341,7 @@ export const PROJECTS = [
     ],
     overview: [
       'The DICE Student Companion & Admin Platform is the official digital ecosystem built for the Department of Interdisciplinary Courses in Engineering (DICE) at Chitkara University, Rajpura, aligned with NEP 2020.',
-      'It connects two live experiences in real time: a native Kotlin and Jetpack Compose Android app for students and a responsive 19-module Web Administration Portal for faculty, coordinators, reviewers, and support staff.',
+      'It connects two live experiences in real time: native student companion apps (Android in Kotlin and Jetpack Compose, iOS in Swift) and a responsive 19-module Web Administration Portal for faculty, coordinators, reviewers, and support staff.',
       'Announcements, postponed or cancelled event alerts, open build tracks, project squad assignments, IdeaBox reviews, and help-desk replies synchronize immediately between administrators and student devices.'
     ],
     ecosystemComparison: {
@@ -407,7 +407,7 @@ export const PROJECTS = [
     teamContributions: [
       {
         name: 'Sehjal Saxena',
-        role: 'Lead Developer — Android App, Admin Web Portal & Material 3 UI Architecture'
+        role: 'Lead Developer — Android & iOS Apps, Admin Web Portal & UI Architecture'
       },
       {
         name: 'Sambhav Jain',

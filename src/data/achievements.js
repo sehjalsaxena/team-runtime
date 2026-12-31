@@ -81,7 +81,7 @@ export const ACHIEVEMENTS = [
         title: 'The Project',
         paragraphs: [
           'The website redesign focuses on creating a more structured, modern, and accessible digital experience for DICE, presenting its identity and information through a dedicated web platform.',
-          'Alongside the website, we are developing a dedicated Android mobile application to extend the DICE experience onto mobile devices.',
+          'Alongside the website, we are developing dedicated Android and iOS mobile applications to extend the DICE experience onto mobile devices.',
           'Together, these projects represent our work in web development, mobile engineering, interface design, and building digital platforms around real-world requirements.',
         ],
       },
@@ -107,7 +107,7 @@ export const ACHIEVEMENTS = [
       },
     ],
     recognitionNote:
-      'Entrusted by the Department of Interdisciplinary Courses in Engineering (DICE), Chitkara University to rebuild the department’s official web platform and engineer a dedicated Android companion app & admin portal — taking Team Runtime beyond hackathon prototypes to ship production digital infrastructure for students and faculty.',
+      'Entrusted by the Department of Interdisciplinary Courses in Engineering (DICE), Chitkara University to rebuild the department’s official web platform and engineer a dedicated Android & iOS companion app & admin portal — taking Team Runtime beyond hackathon prototypes to ship production digital infrastructure for students and faculty.',
     statuses: ['DICE Website: Developed', 'DICE Mobile App: In Development'],
     caseStudies: [
       { label: 'DICE Website Case Study', url: '/work/dice-website' },

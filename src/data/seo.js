@@ -44,7 +44,7 @@ function buildOrgNode(siteUrl) {
     alternateName: ['runtime', 'Runtime Collective'],
     url: `${siteUrl}/`,
     description:
-      'Developer and hackathon collective at Chitkara University building web platforms, Android apps, AI prototypes, and products that run.',
+      'Developer and hackathon collective at Chitkara University building web platforms, Android & iOS apps, AI prototypes, and products that run.',
     logo: {
       '@type': 'ImageObject',
       url: absUrl(LOGO_IMAGE_PATH, siteUrl),
@@ -157,7 +157,7 @@ export function getSeoForPath(pathname, siteUrlOverride) {
       ...base,
       title: 'Team Runtime - Developer & Hackathon Collective',
       description:
-        'Portfolio of Team Runtime, a developer and hackathon collective at Chitkara University building web platforms, Android apps, and practical AI products.',
+        'Portfolio of Team Runtime, a developer and hackathon collective at Chitkara University building web platforms, Android & iOS apps, and AI products.',
       priority: '1.0',
       changefreq: 'weekly',
       noscriptHeading: 'Team Runtime',
