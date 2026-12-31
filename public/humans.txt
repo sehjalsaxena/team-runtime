@@ -1,6 +1,6 @@
 /* TEAM */
 Team: Runtime Collective
-Site: https://runtime.pages.dev
+Site: https://teamruntime.pages.dev
 GitHub: https://github.com/sehjalsaxena/team-runtime
 Location: Chitkara University, Rajpura, Punjab, India
 
