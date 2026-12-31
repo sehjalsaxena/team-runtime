@@ -1,7 +1,7 @@
 import { el } from '../utils/dom.js';
 import { createDomeGallery } from '../components/DomeGallery.js';
 
-const GALLERY_IMAGES = Array.from({ length: 41 }, (_, i) => {
+const GALLERY_IMAGES = Array.from({ length: 45 }, (_, i) => {
   const num = String(i + 1).padStart(2, '0');
   return {
     src: `/images/gallery/iit-${num}.jpg`,
