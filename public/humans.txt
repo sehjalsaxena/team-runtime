@@ -1,0 +1,9 @@
+/* TEAM */
+Team: Runtime Collective
+Site: https://teamruntime.pages.dev
+GitHub: https://github.com/sehjalsaxena/team-runtime
+Location: Chitkara University, Rajpura, Punjab, India
+
+Lead Developer & UI/UX: Sehjal Saxena (https://sehjalsaxena.me)
+Core & Backend Developer: Sambhav Jain (https://github.com/thesambhavj)
+Machine Learning & QA: Deepak Rawat (https://github.com/DeepakRawat420)
