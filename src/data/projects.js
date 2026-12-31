@@ -575,14 +575,6 @@ export const PROJECTS = [
     ],
     whatsNext:
       'The current implementation establishes a foundation for wireless robotic control, distance sensing, and basic obstacle-response behavior. Potential future directions include continuous obstacle avoidance, more advanced autonomous navigation, improved radar scanning strategies, and additional sensing capabilities.',
-    galleryPhotos: [
-      { src: '/images/gallery/tank-02.jpg', category: 'Chassis', label: 'Front View & Headlights' },
-      { src: '/images/gallery/tank-03.jpg', category: 'Bench', label: 'Firmware Flashing Setup' },
-      { src: '/images/gallery/tank-05.jpg', category: 'Electronics', label: 'Power, ESP8266 & Radar Parts' },
-      { src: '/images/gallery/tank-06.jpg', category: 'Assembly', label: 'Hardware Workbench' },
-      { src: '/images/gallery/tank-01.jpg', category: 'Bench', label: 'Testing Rig' },
-      { src: '/images/gallery/tank-04.jpg', category: 'Bench', label: 'Wiring & Control Bench' }
-    ],
     closingStatement:
       'A hands-on exploration of robotics, embedded systems, and the intersection of software and physical engineering.',
     relatedProjects: ['scriptbreak', 'dice-mobile-app']

@@ -406,28 +406,11 @@ export function renderProjectDetailPage({ slug }) {
       ),
       createPjSection(
         '05',
-        'Build & Gallery',
+        'Built by Runtime',
         el('h2', { className: 'pj__h2', text: 'Built by Runtime.' }),
         ...project.engineering.map((p) => el('p', { className: 'pj__p', text: p })),
         el('p', { className: 'pj__p pj__p--spaced', text: project.whatsNext }),
-        el('p', { className: 'pj__p pj__p--spaced', text: project.closingStatement }),
-        el(
-          'div',
-          { className: 'pj-qr-grid pj-photo-grid' },
-          project.galleryPhotos.map((photo) =>
-            el(
-              'figure',
-              { className: 'pj-qr-card pj-qr-card--photo' },
-              el('img', { attrs: { src: photo.src, alt: photo.label, loading: 'lazy' } }),
-              el(
-                'figcaption',
-                { className: 'pj-qr-cap' },
-                el('span', { className: 'pj-qr-cat mono', text: photo.category }),
-                el('span', { text: photo.label })
-              )
-            )
-          )
-        )
+        el('p', { className: 'pj__p pj__p--spaced', text: project.closingStatement })
       )
     );
   } else {
