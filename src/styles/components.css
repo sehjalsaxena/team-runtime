@@ -3577,8 +3577,7 @@ body.is-gallery-route.dg-scroll-lock .rntm-header:hover {
   height: 12px;
 }
 
-.rntm-audio-control:hover .rntm-audio-popover,
-.rntm-audio-control:focus-within .rntm-audio-popover {
+.rntm-audio-control:hover .rntm-audio-popover {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
