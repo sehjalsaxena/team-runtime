@@ -7820,6 +7820,15 @@ html.lenis body {
   color: var(--red);
 }
 
+.dev-at {
+  font-family: var(--font);
+  font-weight: 500;
+  font-size: 1.06em;
+  line-height: 1;
+  vertical-align: -0.02em;
+  margin-right: 0.04em;
+}
+
 .dev-name {
   font-family: var(--font);
   font-weight: 300;

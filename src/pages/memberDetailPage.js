@@ -127,6 +127,13 @@ export function renderMemberDetailPage({ slug }) {
         )
   );
 
+  const formatHandle = (raw) => {
+    if (!raw) return '—';
+    return raw.startsWith('@')
+      ? [el('span', { className: 'dev-at', text: '@' }), raw.slice(1)]
+      : raw;
+  };
+
   const rail = el(
     'aside',
     { className: 'dev-rail' },
@@ -135,7 +142,7 @@ export function renderMemberDetailPage({ slug }) {
     el(
       'div',
       { className: 'dev-rail__id' },
-      el('span', { className: 'dev-handle mono', text: member.handle || '@runtime' }),
+      el('span', { className: 'dev-handle mono' }, formatHandle(member.handle || '@runtime')),
       el('h1', { className: 'dev-name', text: member.name }),
       el('p', { className: 'dev-role', text: member.profileRole || member.role }),
       el('p', { className: 'dev-tagline', text: member.shortIntro })
@@ -146,7 +153,7 @@ export function renderMemberDetailPage({ slug }) {
       { className: 'dev-specs' },
       el('div', { className: 'dev-spec-row' }, el('dt', { text: 'Collective' }), el('dd', { text: 'Team Runtime' })),
       el('div', { className: 'dev-spec-row' }, el('dt', { text: 'Position' }), el('dd', { text: member.teamRole || 'Member' })),
-      el('div', { className: 'dev-spec-row' }, el('dt', { text: 'Handle' }), el('dd', { className: 'mono', text: member.handle || '—' }))
+      el('div', { className: 'dev-spec-row' }, el('dt', { text: 'Handle' }), el('dd', { className: 'mono' }, formatHandle(member.handle)))
     )
   );
 
