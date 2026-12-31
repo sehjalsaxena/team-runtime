@@ -41,6 +41,20 @@
   perspective: calc(var(--radius) * 2);
   perspective-origin: 50% 50%;
   contain: layout paint size;
+  transform: scale(1);
+  opacity: 1;
+  transition:
+    transform 560ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 500ms cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform, opacity;
+}
+
+.sphere-root[data-enlarging='true'] .stage {
+  transform: scale(0.955);
+  opacity: 0.42;
+  transition:
+    transform 660ms cubic-bezier(0.28, 0.76, 0.18, 1),
+    opacity 560ms cubic-bezier(0.28, 0.76, 0.18, 1);
 }
 
 .sphere {
@@ -64,7 +78,7 @@
 .overlay--blur {
   -webkit-mask-image: radial-gradient(ellipse 115% 95% at 50% 50%, rgba(15, 0, 0, 0) 80%, var(--overlay-blur-color, #0f0000) 98%);
   mask-image: radial-gradient(ellipse 115% 95% at 50% 50%, rgba(15, 0, 0, 0) 80%, var(--overlay-blur-color, #0f0000) 98%);
-  backdrop-filter: blur(3px);
+  background: rgba(15, 0, 0, 0.28);
 }
 
 .item {
@@ -78,9 +92,8 @@
   margin: auto;
   transform-origin: 50% 50%;
   backface-visibility: hidden;
-  transition: transform 300ms;
-  transform: rotateY(calc(var(--rot-y) * (var(--offset-x) + ((var(--item-size-x) - 1) / 2)) + var(--rot-y-delta, 0deg)))
-    rotateX(calc(var(--rot-x) * (var(--offset-y) - ((var(--item-size-y) - 1) / 2)) + var(--rot-x-delta, 0deg)))
+  transform: rotateY(calc(var(--rot-y) * (var(--offset-x) + ((var(--item-size-x) - 1) / 2))))
+    rotateX(calc(var(--rot-x) * (var(--offset-y) - ((var(--item-size-y) - 1) / 2))))
     translateZ(var(--radius));
 }
 
@@ -144,15 +157,16 @@
   position: absolute;
   inset: 0;
   z-index: 10;
-  background: rgba(10, 0, 0, 0.82);
+  background: rgba(10, 0, 0, 0.84);
   pointer-events: none;
   opacity: 0;
-  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 520ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .sphere-root[data-enlarging='true'] .viewer .scrim {
   opacity: 1;
   pointer-events: all;
+  transition: opacity 600ms cubic-bezier(0.28, 0.76, 0.18, 1);
 }
 
 .dg-close-btn {
@@ -172,8 +186,13 @@
   color: #f6efed;
   cursor: pointer;
   opacity: 0;
+  transform: scale(0.86);
   pointer-events: none;
-  transition: opacity 250ms ease, border-color 200ms ease, color 200ms ease;
+  transition:
+    opacity 200ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    color 200ms ease;
 }
 
 .dg-close-btn::before {
@@ -208,7 +227,13 @@
 
 .sphere-root[data-enlarging='true'] .dg-close-btn {
   opacity: 1;
+  transform: scale(1);
   pointer-events: auto;
+  transition:
+    opacity 320ms ease 140ms,
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1) 140ms,
+    border-color 200ms ease,
+    color 200ms ease;
 }
 
 .dg-close-btn svg {
@@ -227,22 +252,32 @@
 .viewer .enlarge {
   position: absolute;
   z-index: 30;
-  border-radius: var(--enlarge-radius, 20px);
   overflow: hidden;
-  transform-origin: top left;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  transform-origin: center center;
+  will-change: transform, clip-path;
+  backface-visibility: hidden;
 }
 
 .viewer .enlarge img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  display: block;
   filter: none;
+  will-change: filter;
 }
 
-.sphere-root .enlarge-closing img {
-  object-fit: contain;
-  filter: none;
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .viewer .scrim,
+  .dg-close-btn,
+  .sphere-root[data-enlarging='true'] .dg-close-btn {
+    transition-duration: 180ms !important;
+    transition-delay: 0ms !important;
+  }
+  .sphere-root[data-enlarging='true'] .stage {
+    transform: scale(1);
+  }
 }
 
 .edge-fade {

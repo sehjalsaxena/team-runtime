@@ -1,16 +1,9 @@
 import './DomeGallery.css';
 
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
-const normalizeAngle = (d) => ((d % 360) + 360) % 360;
 const wrapAngleSigned = (deg) => {
   const a = (((deg + 180) % 360) + 360) % 360;
   return a - 180;
-};
-
-const getDataNumber = (el, name, fallback) => {
-  const attr = el.dataset[name] ?? el.getAttribute(`data-${name}`);
-  const n = attr == null ? NaN : parseFloat(attr);
-  return Number.isFinite(n) ? n : fallback;
 };
 
 function buildItems(pool, seg) {
@@ -56,13 +49,6 @@ function buildItems(pool, seg) {
   }));
 }
 
-function computeItemBaseRotation(offsetX, offsetY, sizeX, sizeY, segments) {
-  const unit = 360 / segments / 2;
-  const rotateY = unit * (offsetX + (sizeX - 1) / 2);
-  const rotateX = unit * (offsetY - (sizeY - 1) / 2);
-  return { rotateX, rotateY };
-}
-
 export function createDomeGallery({
   images = [],
   fit = 0.5,
@@ -73,7 +59,7 @@ export function createDomeGallery({
   overlayBlurColor = '#0f0000',
   maxVerticalRotationDeg = 5,
   dragSensitivity = 20,
-  enlargeTransitionMs = 300,
+  enlargeTransitionMs = 660,
   segments = 35,
   dragDampening = 2,
   openedImageWidth = '460px',
@@ -165,14 +151,107 @@ export function createDomeGallery({
   let dragging = false;
   let moved = false;
   let inertiaRAF = null;
-  let opening = false;
-  let openStartedAt = 0;
-  let lastDragEndAt = 0;
-  let focusedEl = null;
-  let originalTilePos = null;
+  let activeEl = null;
+  let activeTileRect = null;
+  let activeImgMeta = null;
+  let activeAnim = null;
+  let activeImgAnim = null;
+  let state = 'idle'; // 'idle' | 'opening' | 'open' | 'closing'
   let scrollLocked = false;
   let activePointerId = null;
   let samples = [];
+
+  const prefersReducedMotion = () =>
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  const parsePx = (val, fallback = 0) => {
+    const n = parseFloat(val);
+    return Number.isFinite(n) ? n : fallback;
+  };
+
+  const computeTargetRect = (natW, natH, mainR) => {
+    const isNarrow = mainR.width < 640;
+    const padX = isNarrow ? 28 : Math.min(128, Math.max(64, mainR.width * 0.08));
+    const padTop = isNarrow ? 84 : 64;
+    const padBottom = isNarrow ? 64 : 64;
+    const maxW = Math.max(200, mainR.width - padX);
+    const maxH = Math.max(200, mainR.height - padTop - padBottom);
+
+    let width;
+    let height;
+    if (natW > 0 && natH > 0) {
+      const fitScale = Math.min(1, maxW / natW, maxH / natH);
+      width = Math.round(natW * fitScale);
+      height = Math.round(natH * fitScale);
+    } else if (openedImageWidth && openedImageHeight) {
+      width = Math.min(maxW, parsePx(openedImageWidth, maxW));
+      height = Math.min(maxH, parsePx(openedImageHeight, maxH));
+    } else {
+      const side = Math.min(maxW, maxH);
+      width = Math.round(side);
+      height = Math.round(side);
+    }
+
+    const left = Math.round((mainR.width - width) / 2);
+    const top = Math.round(padTop + (maxH - height) / 2);
+    return { left, top, width, height };
+  };
+
+  const computeTileMetrics = (tileRect, target, mainR) => {
+    const tileCenterX = (tileRect.left - mainR.left) + tileRect.width / 2;
+    const tileCenterY = (tileRect.top - mainR.top) + tileRect.height / 2;
+    const targetCenterX = target.left + target.width / 2;
+    const targetCenterY = target.top + target.height / 2;
+    const tx = tileCenterX - targetCenterX;
+    const ty = tileCenterY - targetCenterY;
+
+    const coverScale = Math.max(
+      tileRect.width / Math.max(1, target.width),
+      tileRect.height / Math.max(1, target.height)
+    );
+    const safeScale = Number.isFinite(coverScale) && coverScale > 0 ? coverScale : 0.2;
+    const visibleW = Math.min(target.width, tileRect.width / safeScale);
+    const visibleH = Math.min(target.height, tileRect.height / safeScale);
+    const insetX = Math.max(0, (target.width - visibleW) / 2);
+    const insetY = Math.max(0, (target.height - visibleH) / 2);
+    return { tx, ty, scale: safeScale, insetX, insetY };
+  };
+
+  // Sample intermediate keyframes so on-screen border-radius stays linear as scale changes.
+  const buildFlightKeyframes = (metrics, fromOpen) => {
+    const tileRadius = parsePx(imageBorderRadius, 20);
+    const openRadius = parsePx(openedImageBorderRadius, 20);
+    const steps = [0, 0.2, 0.4, 0.6, 0.8, 1];
+    return steps.map((step) => {
+      const p = fromOpen ? 1 - step : step;
+      const s = metrics.scale + (1 - metrics.scale) * p;
+      const tx = metrics.tx * (1 - p);
+      const ty = metrics.ty * (1 - p);
+      const ix = metrics.insetX * (1 - p);
+      const iy = metrics.insetY * (1 - p);
+      const screenRadius = tileRadius + (openRadius - tileRadius) * p;
+      const localRadius = screenRadius / Math.max(0.05, s);
+      return {
+        offset: step,
+        transform: `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${s.toFixed(5)})`,
+        clipPath: `inset(${iy.toFixed(2)}px ${ix.toFixed(2)}px ${iy.toFixed(2)}px ${ix.toFixed(2)}px round ${localRadius.toFixed(2)}px)`,
+      };
+    });
+  };
+
+  const cancelActiveAnims = () => {
+    if (activeAnim) {
+      activeAnim.cancel();
+      activeAnim = null;
+    }
+    if (activeImgAnim) {
+      activeImgAnim.cancel();
+      activeImgAnim = null;
+    }
+  };
+
+  let openStartedAt = 0;
+  let lastDragEndAt = 0;
 
   const lockScroll = () => {
     scrollLocked = true;
@@ -210,7 +289,7 @@ export function createDomeGallery({
       vY *= frictionMul;
       if ((Math.abs(vX) < stopThreshold && Math.abs(vY) < stopThreshold) || ++frames > maxFrames) {
         inertiaRAF = null;
-        if (!dragging && !focusedEl) onMotionChange?.(false);
+        if (!dragging && !activeEl) onMotionChange?.(false);
         return;
       }
       const nextX = clamp(rotation.x - vY / 200, -maxVerticalRotationDeg, maxVerticalRotationDeg);
@@ -257,29 +336,20 @@ export function createDomeGallery({
     applyTransform(rotation.x, rotation.y);
 
     const enlargedOverlay = viewer.querySelector('.enlarge');
-    if (enlargedOverlay) {
-      const frameR = frame.getBoundingClientRect();
+    if (enlargedOverlay && state === 'open' && activeImgMeta) {
       const mainR = mainEl.getBoundingClientRect();
-      if (openedImageWidth && openedImageHeight) {
-        const tempDiv = document.createElement('div');
-        tempDiv.style.cssText = `position:absolute;width:${openedImageWidth};height:${openedImageHeight};visibility:hidden;`;
-        document.body.appendChild(tempDiv);
-        const tempRect = tempDiv.getBoundingClientRect();
-        document.body.removeChild(tempDiv);
-        enlargedOverlay.style.left = `${frameR.left - mainR.left + (frameR.width - tempRect.width) / 2}px`;
-        enlargedOverlay.style.top = `${frameR.top - mainR.top + (frameR.height - tempRect.height) / 2}px`;
-      } else {
-        enlargedOverlay.style.left = `${frameR.left - mainR.left}px`;
-        enlargedOverlay.style.top = `${frameR.top - mainR.top}px`;
-        enlargedOverlay.style.width = `${frameR.width}px`;
-        enlargedOverlay.style.height = `${frameR.height}px`;
-      }
+      const target = computeTargetRect(activeImgMeta.natW, activeImgMeta.natH, mainR);
+      enlargedOverlay.style.left = `${target.left}px`;
+      enlargedOverlay.style.top = `${target.top}px`;
+      enlargedOverlay.style.width = `${target.width}px`;
+      enlargedOverlay.style.height = `${target.height}px`;
+      activeImgMeta.target = target;
     }
   });
   ro.observe(root);
 
   const onPointerDown = (e) => {
-    if (focusedEl || (e.button !== undefined && e.button > 0)) return;
+    if (activeEl || (e.button !== undefined && e.button > 0)) return;
     stopInertia();
     dragging = true;
     moved = false;
@@ -290,7 +360,7 @@ export function createDomeGallery({
   };
 
   const onPointerMove = (e) => {
-    if (focusedEl || !dragging || !startPos || e.pointerId !== activePointerId) return;
+    if (activeEl || !dragging || !startPos || e.pointerId !== activePointerId) return;
     const dxTotal = e.clientX - startPos.x;
     const dyTotal = e.clientY - startPos.y;
     if (!moved && dxTotal * dxTotal + dyTotal * dyTotal > 16) {
@@ -324,7 +394,7 @@ export function createDomeGallery({
     }
     if (Math.abs(vx) > 0.005 || Math.abs(vy) > 0.005) {
       startInertia(vx, vy);
-    } else if (!focusedEl) {
+    } else if (!activeEl) {
       onMotionChange?.(false);
     }
     if (moved) lastDragEndAt = now;
@@ -336,78 +406,110 @@ export function createDomeGallery({
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
 
-  let closing = false;
+  const finalizeClose = (overlayEl, tileEl) => {
+    cancelActiveAnims();
+    overlayEl?.remove();
+    if (tileEl) {
+      tileEl.style.visibility = '';
+      tileEl.removeAttribute('data-focused');
+    }
+    activeEl = null;
+    activeTileRect = null;
+    activeImgMeta = null;
+    state = 'idle';
+    if (!dragging) {
+      scrollLocked = false;
+      document.body.classList.remove('dg-scroll-lock');
+      onMotionChange?.(false);
+    }
+  };
+
   const closeEnlarged = () => {
-    if (closing || performance.now() - openStartedAt < 180) return;
-    const el = focusedEl;
-    if (!el) return;
-    const parent = el.parentElement;
+    if (state === 'idle' || state === 'closing') return;
+    if (performance.now() - openStartedAt < 100) return;
+    const tileEl = activeEl;
     const overlayEl = viewer.querySelector('.enlarge');
-    if (!overlayEl) return;
-    closing = true;
-    const refDiv = parent.querySelector('.item__image--reference');
-    const originalPos = originalTilePos;
-
-    // Fade scrim and close button immediately in sync with the closing image.
-    root.removeAttribute('data-enlarging');
-
-    const finalizeClose = () => {
-      overlayEl.remove();
-      originalTilePos = null;
-      if (refDiv) refDiv.remove();
-      parent.style.transition = 'none';
-      parent.style.setProperty('--rot-y-delta', '0deg');
-      parent.style.setProperty('--rot-x-delta', '0deg');
-      el.style.visibility = '';
-      el.style.zIndex = '0';
-      focusedEl = null;
-      opening = false;
-      closing = false;
-      requestAnimationFrame(() => {
-        parent.style.transition = '';
-      });
-      if (!dragging) {
-        scrollLocked = false;
-        document.body.classList.remove('dg-scroll-lock');
-        onMotionChange?.(false);
-      }
-    };
-
-    if (!originalPos) {
-      finalizeClose();
+    if (!tileEl || !overlayEl) {
+      finalizeClose(overlayEl, tileEl);
       return;
     }
 
-    const closeMs = Math.max(260, Math.round(enlargeTransitionMs * 0.85));
-    const currentLeft = parseFloat(overlayEl.style.left) || 0;
-    const currentTop = parseFloat(overlayEl.style.top) || 0;
-    const currentW = overlayEl.offsetWidth || originalPos.width;
-    const currentH = overlayEl.offsetHeight || originalPos.height;
+    const imgEl = overlayEl.querySelector('img');
+    const reduced = prefersReducedMotion();
+    const cs = getComputedStyle(overlayEl);
+    const fromTransform = cs.transform === 'none' ? 'translate3d(0px, 0px, 0) scale(1)' : cs.transform;
+    const fromClip = cs.clipPath && cs.clipPath !== 'none'
+      ? cs.clipPath
+      : `inset(0px 0px 0px 0px round ${parsePx(openedImageBorderRadius, 20)}px)`;
+    const fromFilter = imgEl ? getComputedStyle(imgEl).filter : 'none';
+
+    const wasOpening = state === 'opening';
+    cancelActiveAnims();
+    state = 'closing';
+    root.removeAttribute('data-enlarging');
+
+    if (reduced || !activeTileRect || !activeImgMeta) {
+      const fadeMs = reduced ? 180 : 320;
+      activeAnim = overlayEl.animate(
+        [{ opacity: cs.opacity }, { opacity: 0 }],
+        { duration: fadeMs, easing: 'ease-out', fill: 'forwards' }
+      );
+      activeAnim.onfinish = () => finalizeClose(overlayEl, tileEl);
+      return;
+    }
+
     const mainR = mainEl.getBoundingClientRect();
-    const tx = (originalPos.left - mainR.left) - currentLeft;
-    const ty = (originalPos.top - mainR.top) - currentTop;
-    const sx = originalPos.width / currentW;
-    const sy = originalPos.height / currentH;
+    const target = activeImgMeta.target;
+    let closeTileRect = activeTileRect;
+    if (
+      activeImgMeta.mainW &&
+      (Math.abs(mainR.width - activeImgMeta.mainW) > 1 || Math.abs(mainR.height - activeImgMeta.mainH) > 1)
+    ) {
+      const cx = mainR.left + mainR.width / 2;
+      const cy = mainR.top + mainR.height / 2;
+      const live = tileEl.getBoundingClientRect();
+      const inv = 1 / 0.955;
+      closeTileRect = {
+        left: cx + (live.left - cx) * inv,
+        top: cy + (live.top - cy) * inv,
+        width: live.width * inv,
+        height: live.height * inv,
+      };
+    }
+    const metrics = computeTileMetrics(closeTileRect, target, mainR);
+    const closeMs = Math.max(540, Math.round(enlargeTransitionMs * 0.85));
+    const closeEase = 'cubic-bezier(0.32, 0.72, 0, 1)';
+    const closeKeyframes = wasOpening
+      ? [
+          { offset: 0, transform: fromTransform, clipPath: fromClip },
+          {
+            offset: 1,
+            transform: `translate3d(${metrics.tx.toFixed(2)}px, ${metrics.ty.toFixed(2)}px, 0) scale(${metrics.scale.toFixed(5)})`,
+            clipPath: `inset(${metrics.insetY.toFixed(2)}px ${metrics.insetX.toFixed(2)}px ${metrics.insetY.toFixed(2)}px ${metrics.insetX.toFixed(2)}px round ${(parsePx(imageBorderRadius, 20) / Math.max(0.05, metrics.scale)).toFixed(2)}px)`,
+          },
+        ]
+      : buildFlightKeyframes(metrics, true);
 
-    let finished = false;
-    const onDone = (ev) => {
-      if (ev && ev.target !== overlayEl) return;
-      if (ev && ev.propertyName !== 'transform') return;
-      if (finished) return;
-      finished = true;
-      overlayEl.removeEventListener('transitionend', onDone);
-      finalizeClose();
+    activeAnim = overlayEl.animate(closeKeyframes, { duration: closeMs, easing: closeEase, fill: 'forwards' });
+
+    if (grayscale && imgEl) {
+      activeImgAnim = imgEl.animate(
+        [
+          { filter: fromFilter === 'none' ? 'grayscale(0)' : fromFilter },
+          { filter: 'grayscale(1)' },
+        ],
+        { duration: Math.round(closeMs * 0.9), easing: closeEase, fill: 'forwards' }
+      );
+    }
+
+    let done = false;
+    const complete = () => {
+      if (done) return;
+      done = true;
+      finalizeClose(overlayEl, tileEl);
     };
-    overlayEl.addEventListener('transitionend', onDone);
-    setTimeout(() => {
-      if (!finished) onDone();
-    }, closeMs + 60);
-
-    overlayEl.style.transition = `transform ${closeMs}ms cubic-bezier(0.4, 0, 0.2, 1), opacity ${Math.round(closeMs * 0.8)}ms ease ${Math.round(closeMs * 0.2)}ms`;
-    requestAnimationFrame(() => {
-      overlayEl.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${isFinite(sx) && sx > 0 ? sx : 1}, ${isFinite(sy) && sy > 0 ? sy : 1})`;
-      overlayEl.style.opacity = '0';
-    });
+    activeAnim.onfinish = complete;
+    setTimeout(complete, closeMs + 80);
   };
 
   scrim.addEventListener('click', closeEnlarged);
@@ -417,110 +519,107 @@ export function createDomeGallery({
   };
   window.addEventListener('keydown', onKeyDown);
 
-  const openItemFromElement = (el) => {
-    if (opening || closing) return;
-    opening = true;
+  const openItemFromElement = (tileEl) => {
+    if (state !== 'idle') return;
+    stopInertia();
+    state = 'opening';
     openStartedAt = performance.now();
     onMotionChange?.(true);
     lockScroll();
-    const parent = el.parentElement;
-    focusedEl = el;
-    el.setAttribute('data-focused', 'true');
-    const offsetX = getDataNumber(parent, 'offsetX', 0);
-    const offsetY = getDataNumber(parent, 'offsetY', 0);
-    const sizeX = getDataNumber(parent, 'sizeX', 2);
-    const sizeY = getDataNumber(parent, 'sizeY', 2);
-    const parentRot = computeItemBaseRotation(offsetX, offsetY, sizeX, sizeY, segments);
-    const parentY = normalizeAngle(parentRot.rotateY);
-    const globalY = normalizeAngle(rotation.y);
-    let rotY = -(parentY + globalY) % 360;
-    if (rotY < -180) rotY += 360;
-    const rotX = -parentRot.rotateX - rotation.x;
-    parent.style.setProperty('--rot-y-delta', `${rotY}deg`);
-    parent.style.setProperty('--rot-x-delta', `${rotX}deg`);
 
-    const refDiv = document.createElement('div');
-    refDiv.className = 'item__image item__image--reference';
-    refDiv.style.opacity = '0';
-    refDiv.style.transform = `rotateX(${-parentRot.rotateX}deg) rotateY(${-parentRot.rotateY}deg)`;
-    parent.appendChild(refDiv);
-    void refDiv.offsetHeight;
-
-    const tileR = refDiv.getBoundingClientRect();
+    const parent = tileEl.parentElement;
+    const sourceImg = tileEl.querySelector('img');
+    const rawSrc = parent.dataset.src || sourceImg?.src || '';
     const mainR = mainEl.getBoundingClientRect();
-    const frameR = frame.getBoundingClientRect();
+    const tileRect = tileEl.getBoundingClientRect();
 
-    if (!mainR || !frameR || tileR.width <= 0 || tileR.height <= 0) {
-      opening = false;
-      focusedEl = null;
-      parent.removeChild(refDiv);
+    if (tileRect.width <= 0 || tileRect.height <= 0) {
+      state = 'idle';
       unlockScroll();
       return;
     }
 
-    originalTilePos = { left: tileR.left, top: tileR.top, width: tileR.width, height: tileR.height };
-    el.style.visibility = 'hidden';
-    el.style.zIndex = '0';
-
-    const rawSrc = parent.dataset.src || el.querySelector('img')?.src || '';
-    const sourceImg = el.querySelector('img');
     const natW = sourceImg?.naturalWidth || 0;
     const natH = sourceImg?.naturalHeight || 0;
+    const target = computeTargetRect(natW, natH, mainR);
+    const openRadiusPx = parsePx(openedImageBorderRadius, 20);
 
-    let targetW = frameR.width;
-    let targetH = frameR.height;
-    if (natW > 0 && natH > 0) {
-      const pad = mainR.width < 640 ? 28 : 64;
-      const maxW = Math.max(200, mainR.width - pad);
-      const maxH = Math.max(200, mainR.height - (mainR.width < 640 ? 110 : 64));
-      const fitScale = Math.min(1, maxW / natW, maxH / natH);
-      targetW = Math.round(natW * fitScale);
-      targetH = Math.round(natH * fitScale);
-    } else if (openedImageWidth && openedImageHeight) {
-      targetW = parseFloat(openedImageWidth) || frameR.width;
-      targetH = parseFloat(openedImageHeight) || frameR.height;
-    }
+    activeEl = tileEl;
+    activeTileRect = {
+      left: tileRect.left,
+      top: tileRect.top,
+      width: tileRect.width,
+      height: tileRect.height,
+    };
+    activeImgMeta = { natW, natH, target, mainW: mainR.width, mainH: mainR.height };
 
-    const targetLeft = frameR.left - mainR.left + (frameR.width - targetW) / 2;
-    const targetTop = frameR.top - mainR.top + (frameR.height - targetH) / 2;
+    tileEl.setAttribute('data-focused', 'true');
+    tileEl.style.visibility = 'hidden';
 
     const overlayEl = document.createElement('div');
     overlayEl.className = 'enlarge';
-    overlayEl.style.position = 'absolute';
-    overlayEl.style.left = `${targetLeft}px`;
-    overlayEl.style.top = `${targetTop}px`;
-    overlayEl.style.width = `${targetW}px`;
-    overlayEl.style.height = `${targetH}px`;
-    overlayEl.style.opacity = '0';
-    overlayEl.style.zIndex = '30';
-    overlayEl.style.willChange = 'transform, opacity';
-    overlayEl.style.transformOrigin = 'top left';
+    overlayEl.style.left = `${target.left}px`;
+    overlayEl.style.top = `${target.top}px`;
+    overlayEl.style.width = `${target.width}px`;
+    overlayEl.style.height = `${target.height}px`;
 
     const imgEl = document.createElement('img');
     imgEl.src = rawSrc;
+    imgEl.alt = sourceImg?.alt || '';
     overlayEl.appendChild(imgEl);
     viewer.appendChild(overlayEl);
 
-    const tx0 = (tileR.left - mainR.left) - targetLeft;
-    const ty0 = (tileR.top - mainR.top) - targetTop;
-    const sx0 = tileR.width / targetW;
-    const sy0 = tileR.height / targetH;
-    overlayEl.style.transition = 'none';
-    overlayEl.style.transform = `translate3d(${tx0}px, ${ty0}px, 0) scale(${isFinite(sx0) && sx0 > 0 ? sx0 : 1}, ${isFinite(sy0) && sy0 > 0 ? sy0 : 1})`;
+    const reduced = prefersReducedMotion();
+    const endClip = `inset(0px 0px 0px 0px round ${openRadiusPx}px)`;
+
+    if (reduced) {
+      overlayEl.style.clipPath = endClip;
+      overlayEl.style.opacity = '0';
+      if (grayscale) imgEl.style.filter = 'grayscale(0)';
+      root.setAttribute('data-enlarging', 'true');
+      activeAnim = overlayEl.animate(
+        [{ opacity: 0 }, { opacity: 1 }],
+        { duration: 200, easing: 'ease-out', fill: 'forwards' }
+      );
+      activeAnim.onfinish = () => {
+        if (state === 'opening') state = 'open';
+      };
+      return;
+    }
+
+    const metrics = computeTileMetrics(activeTileRect, target, mainR);
+    const openFrames = buildFlightKeyframes(metrics, false);
+    const openMs = Math.max(640, enlargeTransitionMs);
+    const openEase = 'cubic-bezier(0.28, 0.76, 0.18, 1)';
+
+    overlayEl.style.transform = openFrames[0].transform;
+    overlayEl.style.clipPath = openFrames[0].clipPath;
+    if (grayscale) imgEl.style.filter = 'grayscale(1)';
     void overlayEl.offsetWidth;
 
-    const openMs = Math.max(360, enlargeTransitionMs);
-    overlayEl.style.transition = `transform ${openMs}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${Math.round(openMs * 0.5)}ms ease`;
-    requestAnimationFrame(() => {
-      if (!overlayEl.parentElement) return;
-      overlayEl.style.opacity = '1';
-      overlayEl.style.transform = 'translate3d(0px, 0px, 0) scale(1, 1)';
-      root.setAttribute('data-enlarging', 'true');
-    });
+    root.setAttribute('data-enlarging', 'true');
+    activeAnim = overlayEl.animate(openFrames, { duration: openMs, easing: openEase, fill: 'forwards' });
+
+    if (grayscale) {
+      activeImgAnim = imgEl.animate(
+        [{ filter: 'grayscale(1)' }, { filter: 'grayscale(0)' }],
+        { duration: Math.round(openMs * 0.95), easing: openEase, fill: 'forwards' }
+      );
+    }
+
+    activeAnim.onfinish = () => {
+      if (state === 'opening') {
+        state = 'open';
+        overlayEl.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
+        overlayEl.style.clipPath = endClip;
+        if (grayscale) imgEl.style.filter = 'grayscale(0)';
+        cancelActiveAnims();
+      }
+    };
   };
 
   const onTileActivate = (e) => {
-    if (dragging || moved || performance.now() - lastDragEndAt < 80 || opening) return;
+    if (dragging || moved || performance.now() - lastDragEndAt < 80 || state !== 'idle') return;
     openItemFromElement(e.currentTarget);
   };
 
@@ -539,6 +638,7 @@ export function createDomeGallery({
   return {
     element: root,
     cleanup() {
+      cancelActiveAnims();
       stopInertia();
       ro.disconnect();
       mainEl.removeEventListener('pointerdown', onPointerDown);

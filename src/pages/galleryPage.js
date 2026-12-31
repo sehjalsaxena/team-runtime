@@ -44,7 +44,7 @@ export function renderGalleryPage() {
     overlayBlurColor: '#0f0000',
     maxVerticalRotationDeg: isMobile ? 8 : 5,
     dragSensitivity: isMobile ? 16 : 20,
-    enlargeTransitionMs: 300,
+    enlargeTransitionMs: 660,
     segments: isMobile ? 22 : isTablet ? 24 : 28,
     dragDampening: 2,
     imageBorderRadius: isMobile ? '18px' : '30px',
