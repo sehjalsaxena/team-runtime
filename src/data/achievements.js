@@ -7,7 +7,7 @@ export const ACHIEVEMENTS = [
     date: 'IIT Delhi · Amazon',
     category: 'Hackathon',
     placement: 'TOP 30 / 1,500+ TEAMS',
-    imageUrl: '/images/gallery/iit-41.jpg',
+    imageUrl: '/images/gallery/iit-39.jpg',
     imageAlt: 'Team Runtime at Indian Institute of Technology Delhi',
     members: ['Sehjal Saxena', 'Sambhav Jain', 'Deepak Rawat'],
     description:
