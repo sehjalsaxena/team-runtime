@@ -316,7 +316,7 @@ export const PROJECTS = [
     category: 'Mobile / Android & iOS',
     filterCategories: ['Mobile'],
     shortDescription:
-      'Official DICE Student Companion App (Android in Kotlin + Jetpack Compose, iOS in Swift) paired with a responsive 19-module Admin Web Dashboard featuring real-time sync, RBAC, and TOTP 2FA.',
+      'Official DICE Student Companion App (Android in Kotlin, iOS in Swift) paired with a 19-module Admin Web Dashboard with real-time sync, RBAC, and 2FA.',
     status: 'In Development',
     featured: false,
     organization: 'Department of Interdisciplinary Courses in Engineering (DICE)',
