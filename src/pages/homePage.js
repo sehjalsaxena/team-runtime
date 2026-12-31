@@ -62,12 +62,16 @@ export function renderHomePage() {
     )
   );
 
+  const HOME_WORK_SLUGS = ['tracked-tank-rover', 'scriptbreak'];
+  const featuredProjects = HOME_WORK_SLUGS
+    .map((slug) => PROJECTS.find((p) => p.slug === slug))
+    .filter(Boolean);
   const workItems = [];
 
   const workStack = el(
     'div',
     { className: 'rntm-work-stack' },
-    PROJECTS.map((project, idx) => {
+    featuredProjects.map((project, idx) => {
       const mediaCard = el(
         'div',
         { className: 'rntm-work-card rt-tilt-card' },
@@ -121,7 +125,7 @@ export function renderHomePage() {
         el('a', { className: 'rntm-more-link', text: 'Show all →', attrs: { href: '/work' } })
       ),
       workStack,
-      createCarouselHint(workStack, PROJECTS.length)
+      createCarouselHint(workStack, featuredProjects.length)
     )
   );
 
