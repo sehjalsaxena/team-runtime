@@ -135,7 +135,8 @@ export function runBurnTransition({ onSwap, lenis } = {}) {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-    const duration = 560;
+    const isDesktop = window.innerWidth >= 1024;
+    const duration = isDesktop ? 820 : 1150;
     const start = performance.now();
     let swapped = false;
 
