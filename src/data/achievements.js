@@ -7,6 +7,8 @@ export const ACHIEVEMENTS = [
     date: 'IIT Delhi · Amazon',
     category: 'Hackathon',
     placement: 'TOP 30 / 1,500+ TEAMS',
+    imageUrl: '/images/gallery/iit-41.jpg',
+    imageAlt: 'Team Runtime at Indian Institute of Technology Delhi',
     members: ['Sehjal Saxena', 'Sambhav Jain', 'Deepak Rawat'],
     description:
       'Top 30 Teams out of 1,500+ participating teams at the RAKSHAM AI Cybersecurity Hackathon Grand Finale hosted at IIT Delhi in collaboration with Amazon.',

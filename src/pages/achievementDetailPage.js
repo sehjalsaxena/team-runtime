@@ -83,7 +83,17 @@ export function renderAchievementDetailPage({ id }) {
           el('dd', { text: item.value })
         )
       )
-    )
+    ),
+    entry.imageUrl
+      ? el(
+          'figure',
+          { className: 'ach-media' },
+          el('img', {
+            className: 'ach-media__img',
+            attrs: { src: entry.imageUrl, alt: entry.imageAlt || entry.event },
+          })
+        )
+      : null
   );
 
   const chapters = el(

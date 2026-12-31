@@ -25,7 +25,15 @@ export function renderAchievementsPage() {
           { className: 'ix2-card', attrs: { href: `/achievements/${entry.id}` } },
           el(
             'div',
-            { className: `ix2-img${entry.id === 'raksham-iit-delhi' ? ' is-red' : ''}` },
+            {
+              className: `ix2-img${entry.id === 'raksham-iit-delhi' ? ' is-red' : ''}${entry.imageUrl ? ' has-photo' : ''}`,
+            },
+            entry.imageUrl
+              ? el('img', {
+                  className: 'ix2-img-photo',
+                  attrs: { src: entry.imageUrl, alt: entry.imageAlt || entry.event, loading: 'lazy' },
+                })
+              : null,
             el('span', { className: 'ix2-img-num mono', text: String(idx + 1).padStart(2, '0') }),
             el('span', { className: 'ix2-img-badge', text: entry.placement })
           ),
