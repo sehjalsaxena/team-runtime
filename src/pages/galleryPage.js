@@ -1,15 +1,13 @@
 import { el } from '../utils/dom.js';
 import { createDomeGallery } from '../components/DomeGallery.js';
 
-const GALLERY_IMAGES = [
-  { src: '/images/projects/dice-website/cover.jpg', alt: 'DICE Website' },
-  { src: '/images/projects/dice-mobile-app/banner.jpg', alt: 'DICE Mobile App' },
-  { src: '/images/projects/scriptbreak/banner.jpg', alt: 'ScriptBreak Banner' },
-  { src: '/images/projects/scriptbreak/app_logo.png', alt: 'ScriptBreak App Icon' },
-  { src: '/brand/runtime-banner.png', alt: 'Runtime Brand Banner' },
-  { src: '/brand/runtime-mark-512.png', alt: 'Runtime Mark' },
-  { src: '/brand/runtime-logo-512.png', alt: 'Runtime Wordmark' },
-];
+const GALLERY_IMAGES = Array.from({ length: 40 }, (_, i) => {
+  const num = String(i + 1).padStart(2, '0');
+  return {
+    src: `/images/gallery/iit-${num}.jpg`,
+    alt: `IIT Delhi RAKSHAM Hackathon moment ${num}`,
+  };
+});
 
 export function renderGalleryPage() {
   let hudEl = null;
@@ -87,7 +85,7 @@ export function renderGalleryPage() {
 
   return {
     title: 'gallery - runtime',
-    description: 'Interactive 3D dome exhibition of Team Runtime projects and artifacts.',
+    description: 'Interactive 3D dome exhibition of Team Runtime at IIT Delhi.',
     element: page,
     cleanup() {
       if (idleTimer) clearTimeout(idleTimer);
