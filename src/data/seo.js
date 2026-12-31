@@ -179,12 +179,12 @@ export function getSeoForPath(pathname, siteUrlOverride) {
       ...base,
       title: 'Work & Case Studies | Team Runtime',
       description:
-        'Explore projects engineered by Team Runtime: ScriptBreak on-device UPI scam protection, DICE Website rebuild, and the DICE Mobile App ecosystem.',
+        'Explore projects by Team Runtime: ScriptBreak, DICE Website, DICE Mobile App (Android & iOS), and the ESP8266 Tracked Tank Rover.',
       priority: '0.9',
       changefreq: 'weekly',
       noscriptHeading: 'Work',
       noscriptBody:
-        'Projects built by Team Runtime across national hackathons and Chitkara University, including ScriptBreak, DICE Website, and DICE Mobile App.',
+        'Projects built by Team Runtime including ScriptBreak, DICE Website, DICE Mobile App, and the ESP8266 Tracked Tank Rover.',
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -534,6 +534,7 @@ export function getSeoForPath(pathname, siteUrlOverride) {
               absUrl('/images/projects/scriptbreak/banner.jpg', siteUrl),
               absUrl('/images/projects/dice-website/cover.jpg', siteUrl),
               absUrl('/images/projects/dice-mobile-app/banner.jpg', siteUrl),
+              absUrl('/images/projects/tracked-tank-rover/cover.jpg', siteUrl),
             ],
           },
         ],

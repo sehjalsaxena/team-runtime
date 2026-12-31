@@ -223,7 +223,7 @@ export function renderWorkPage() {
 
   return {
     title: 'work - runtime',
-    description: 'Projects built by Team Runtime: ScriptBreak, DICE Website, and DICE Mobile App.',
+    description: 'Projects built by Team Runtime: ScriptBreak, DICE Website, DICE Mobile App, and Tracked Tank Rover.',
     element: main,
     cleanup() {
       cleanupSmoke();

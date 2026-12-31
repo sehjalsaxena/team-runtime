@@ -1,13 +1,22 @@
 import { el } from '../utils/dom.js';
 import { createDomeGallery } from '../components/DomeGallery.js';
 
-const GALLERY_IMAGES = Array.from({ length: 40 }, (_, i) => {
-  const num = String(i + 1).padStart(2, '0');
-  return {
-    src: `/images/gallery/iit-${num}.jpg`,
-    alt: `IIT Delhi RAKSHAM Hackathon moment ${num}`,
-  };
-});
+const GALLERY_IMAGES = [
+  ...Array.from({ length: 40 }, (_, i) => {
+    const num = String(i + 1).padStart(2, '0');
+    return {
+      src: `/images/gallery/iit-${num}.jpg`,
+      alt: `IIT Delhi RAKSHAM Hackathon moment ${num}`,
+    };
+  }),
+  ...Array.from({ length: 6 }, (_, i) => {
+    const num = String(i + 1).padStart(2, '0');
+    return {
+      src: `/images/gallery/tank-${num}.jpg`,
+      alt: `Tracked Tank Rover build photo ${num}`,
+    };
+  }),
+];
 
 export function renderGalleryPage() {
   let hudEl = null;
@@ -85,7 +94,7 @@ export function renderGalleryPage() {
 
   return {
     title: 'gallery - runtime',
-    description: 'Interactive 3D dome exhibition of Team Runtime at IIT Delhi.',
+    description: 'Interactive 3D dome exhibition of Team Runtime at IIT Delhi and the Tracked Tank Rover build.',
     element: page,
     cleanup() {
       if (idleTimer) clearTimeout(idleTimer);

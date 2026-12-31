@@ -347,6 +347,89 @@ export function renderProjectDetailPage({ slug }) {
         )
       )
     );
+  } else if (project.slug === 'tracked-tank-rover') {
+    sections.push(
+      createPjSection(
+        '01',
+        'Overview',
+        el('h2', { className: 'pj__h2', text: 'Hardware, embedded firmware, and browser control in one platform.' }),
+        ...project.overview.map((p) => el('p', { className: 'pj__p', text: p })),
+        createPjCompare(
+          { title: 'Browser Controls', shortLabel: 'Browser UI', items: project.controlComparison.browserControls, accent: true },
+          { title: 'Hardware Subsystems', shortLabel: 'Hardware', items: project.controlComparison.hardwareSubsystems }
+        )
+      ),
+      createPjSection(
+        '02',
+        'Core Features',
+        el('h2', { className: 'pj__h2', text: 'Wireless drive, servo radar, and obstacle response.' }),
+        createPjTiers(project.features)
+      ),
+      createPjSection(
+        '03',
+        'Architecture',
+        el('h2', { className: 'pj__h2', text: 'Browser Controller → ESP8266 → Motor Driver / Servo / Sensors → Rover' }),
+        el('p', {
+          className: 'pj__p',
+          text: 'The browser sends movement and configuration commands to the ESP8266 over Wi-Fi. Distance readings return for live monitoring while obstacle-braking logic runs directly on the embedded controller.',
+        }),
+        createPjFlow(project.architectureSteps)
+      ),
+      createPjSection(
+        '04',
+        'Specifications',
+        el('h2', { className: 'pj__h2', text: 'Components, wireless transport, and embedded stack.' }),
+        el(
+          'dl',
+          { className: 'pj__meta pj-specs-grid' },
+          project.specifications.map((s) =>
+            el(
+              'div',
+              { className: 'pj__meta-row' },
+              el('dt', { text: s.label }),
+              el('dd', { text: s.value })
+            )
+          )
+        ),
+        el(
+          'div',
+          { className: 'pj-stack-groups' },
+          project.stackGroups.map((g) =>
+            el(
+              'div',
+              { className: 'pj-contrib-item' },
+              el('h3', { className: 'pj-col-title mono', text: g.area }),
+              el('p', { className: 'pj-contrib-role', text: g.technology })
+            )
+          )
+        )
+      ),
+      createPjSection(
+        '05',
+        'Build & Gallery',
+        el('h2', { className: 'pj__h2', text: 'Built by Runtime.' }),
+        ...project.engineering.map((p) => el('p', { className: 'pj__p', text: p })),
+        el('p', { className: 'pj__p pj__p--spaced', text: project.whatsNext }),
+        el('p', { className: 'pj__p pj__p--spaced', text: project.closingStatement }),
+        el(
+          'div',
+          { className: 'pj-qr-grid pj-photo-grid' },
+          project.galleryPhotos.map((photo) =>
+            el(
+              'figure',
+              { className: 'pj-qr-card pj-qr-card--photo' },
+              el('img', { attrs: { src: photo.src, alt: photo.label, loading: 'lazy' } }),
+              el(
+                'figcaption',
+                { className: 'pj-qr-cap' },
+                el('span', { className: 'pj-qr-cat mono', text: photo.category }),
+                el('span', { text: photo.label })
+              )
+            )
+          )
+        )
+      )
+    );
   } else {
     sections.push(
       createPjSection(

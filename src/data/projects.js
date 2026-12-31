@@ -1,4 +1,4 @@
-export const PROJECT_CATEGORIES = ['All', 'Hackathon', 'Web', 'Mobile'];
+export const PROJECT_CATEGORIES = ['All', 'Hackathon', 'Web', 'Mobile', 'Hardware'];
 
 export const PROJECTS = [
   {
@@ -421,5 +421,170 @@ export const PROJECTS = [
     closingStatement:
       'A unified mobile and web ecosystem connecting DICE students, mentors, and administrators in real time — built by Team Runtime.',
     relatedProjects: ['scriptbreak', 'dice-website']
+  },
+  {
+    id: '04',
+    slug: 'tracked-tank-rover',
+    number: '04',
+    title: 'Tracked Tank Rover',
+    tagline: 'Wi-Fi controlled robotic rover with servo-driven ultrasonic radar.',
+    subtitle:
+      'A custom-built tracked robotic vehicle combining an ESP8266 NodeMCU, dual-track L298N drive, ultrasonic sensing, servo radar scanning, and a browser-based control interface.',
+    category: 'Hardware / Robotics / Embedded',
+    filterCategories: ['Hardware'],
+    shortDescription:
+      'Custom ESP8266 tracked robotic vehicle with Wi-Fi browser control, dual-track L298N drive, servo ultrasonic radar, and 20 cm auto-braking.',
+    status: 'Developed',
+    featured: false,
+    organization: 'Team Runtime',
+    institution: 'Chitkara University',
+    platform: 'ESP8266 NodeMCU V3 · HTTP SoftAP Web UI',
+    domain: 'Hardware & Robotics',
+    cover: {
+      src: '/images/projects/tracked-tank-rover/cover.jpg',
+      alt: 'Tracked Tank Rover on workbench with power supply, ESP8266 NodeMCU, and firmware flashing laptop'
+    },
+    technologies: [
+      'ESP8266 NodeMCU V3',
+      'Arduino C++',
+      'L298N Dual H-Bridge',
+      'HC-SR04 Ultrasonic',
+      'SG90 Servo',
+      'HTTP SoftAP',
+      'HTML5 / CSS3 / JS'
+    ],
+    links: {},
+    metadata: [
+      { label: 'Project', value: 'Tracked Tank Rover' },
+      { label: 'Categories', value: 'Hardware, Robotics, Embedded' },
+      { label: 'Controller', value: 'NodeMCU ESP8266 V3' },
+      { label: 'Motor Driver', value: 'L298N Dual H-Bridge' },
+      { label: 'Propulsion', value: '2 × 25GA-370 DC Motors' },
+      { label: 'Sensing', value: 'HC-SR04 + SG90 Servo Radar' },
+      { label: 'Control', value: 'ESP8266 Wi-Fi SoftAP (HTTP)' },
+      { label: 'Auto-Brake', value: '20 cm Forward Threshold' }
+    ],
+    overview: [
+      'The Tracked Tank Rover is a custom-built robotic vehicle developed by Runtime, combining a tracked mechanical chassis with embedded electronics and a browser-based control system.',
+      'Built around an ESP8266 NodeMCU, the rover features wireless operation, dual-track motor control, ultrasonic distance sensing, and a servo-mounted radar unit. It also incorporates obstacle detection, automatic forward braking, and a basic scan-and-evade routine.',
+      'Rather than relying on a dedicated remote controller, the vehicle hosts its own Wi-Fi network and serves a custom control interface that can be accessed directly from a phone or computer browser.',
+      'The project brings together mechanical assembly, electronics integration, embedded programming, and web-based interaction in a single working robotic platform.'
+    ],
+    controlComparison: {
+      browserControls: [
+        'Forward and reverse movement with left and right turning',
+        'Dedicated stop control and adjustable track speed',
+        'Live ultrasonic distance monitoring in the browser',
+        'Manual radar positioning controls and scan-and-turn command',
+        'Headlight toggle and auto-brake toggle'
+      ],
+      hardwareSubsystems: [
+        'NodeMCU ESP8266 V3 hosting a Wi-Fi SoftAP and HTTP web server',
+        'L298N dual H-Bridge driving two 25GA-370 DC track motors',
+        'HC-SR04 ultrasonic sensor mounted on an SG90 servo radar unit',
+        'Front LED headlights toggled directly from the browser UI',
+        'Embedded 20 cm forward auto-braking threshold'
+      ]
+    },
+    features: [
+      {
+        title: 'Wireless Browser Control',
+        detail:
+          'The ESP8266 creates its own Wi-Fi access point and hosts an HTTP web server with a mobile-friendly interface for driving, speed tuning, radar aiming, headlights, auto-braking, and scan-and-turn.'
+      },
+      {
+        title: 'Tracked Differential Drive',
+        detail:
+          'Two 25GA-370 DC motors driven through an L298N dual H-Bridge control each track independently for forward movement, reverse movement, and pivot turns.'
+      },
+      {
+        title: 'Servo-Driven Ultrasonic Radar',
+        detail:
+          'An HC-SR04 ultrasonic sensor mounted on an SG90 servo motor scans different directions—either aimed manually from the browser or swept during a scan sequence to compare side clearance.'
+      },
+      {
+        title: 'Obstacle Detection & Auto-Braking',
+        detail:
+          'Continuous ultrasonic distance measurements stop forward movement automatically when auto-braking is enabled and an obstacle enters the configured 20 cm threshold.'
+      },
+      {
+        title: 'Scan & Evade',
+        detail:
+          'A manually triggered obstacle-response routine stops the vehicle, scans left and right, compares measured distances, and pivots toward the side with more space.'
+      },
+      {
+        title: 'Integrated Headlights',
+        detail:
+          'Front LED bulbs toggled from the browser interface add remote lighting control alongside drive and radar functions.'
+      }
+    ],
+    architectureSteps: [
+      {
+        step: '01',
+        title: 'Browser Controller',
+        detail: 'Phone or computer connects to the rover Wi-Fi SoftAP and sends HTTP movement, radar, headlight, and toggle commands.'
+      },
+      {
+        step: '02',
+        title: 'ESP8266 Web Server',
+        detail: 'NodeMCU ESP8266 V3 processes incoming HTTP requests via ESP8266WiFi and ESP8266WebServer libraries.'
+      },
+      {
+        step: '03',
+        title: 'Actuators & Sensing',
+        detail: 'PWM outputs drive the L298N track motors, Servo library positions the SG90 radar, and the HC-SR04 measures clearance.'
+      },
+      {
+        step: '04',
+        title: 'Live Monitoring & Auto-Brake',
+        detail: 'Distance readings return to the browser while embedded logic halts forward drive within the 20 cm threshold.'
+      }
+    ],
+    specifications: [
+      { label: 'Main Controller', value: 'NodeMCU ESP8266 V3' },
+      { label: 'Motor Driver', value: 'L298N Dual H-Bridge' },
+      { label: 'Propulsion', value: '2 × 25GA-370 DC Motors' },
+      { label: 'Chassis', value: 'Tracked robotic platform' },
+      { label: 'Distance Sensor', value: 'HC-SR04 Ultrasonic Sensor' },
+      { label: 'Radar Actuator', value: 'SG90 Servo Motor' },
+      { label: 'Lighting', value: 'Front LED Bulbs' },
+      { label: 'Programming', value: 'Arduino C++' },
+      { label: 'Wireless', value: 'ESP8266 Wi-Fi SoftAP' },
+      { label: 'Communication', value: 'HTTP' },
+      { label: 'Web Interface', value: 'HTML5, CSS3, Vanilla JavaScript' },
+      { label: 'Libraries', value: 'ESP8266WiFi, ESP8266WebServer, Servo' }
+    ],
+    stackGroups: [
+      {
+        area: 'Embedded Systems',
+        technology: 'Arduino C++ · ESP8266 Core · ESP8266WiFi · ESP8266WebServer · Servo'
+      },
+      {
+        area: 'Web Technologies',
+        technology: 'HTML5 · CSS3 · Vanilla JavaScript · HTTP Command Interface'
+      },
+      {
+        area: 'Hardware',
+        technology: 'ESP8266 NodeMCU V3 · L298N · HC-SR04 · SG90 · 25GA-370 · Tracked Chassis · LEDs'
+      }
+    ],
+    engineering: [
+      'The project involved assembling a tracked robotic chassis, integrating its electronics, configuring motor control, interfacing with ultrasonic and servo hardware, and implementing wireless command handling.',
+      'A major part of the development was connecting physical hardware with a browser-based interface, allowing movement, sensing, and control functions to operate through a single system.',
+      'The project explores embedded networking, GPIO control, PWM motor driving, sensor interfacing, servo positioning, and the practical challenges of bringing software and physical engineering together.'
+    ],
+    whatsNext:
+      'The current implementation establishes a foundation for wireless robotic control, distance sensing, and basic obstacle-response behavior. Potential future directions include continuous obstacle avoidance, more advanced autonomous navigation, improved radar scanning strategies, and additional sensing capabilities.',
+    galleryPhotos: [
+      { src: '/images/gallery/tank-02.jpg', category: 'Chassis', label: 'Front View & Headlights' },
+      { src: '/images/gallery/tank-03.jpg', category: 'Bench', label: 'Firmware Flashing Setup' },
+      { src: '/images/gallery/tank-05.jpg', category: 'Electronics', label: 'Power, ESP8266 & Radar Parts' },
+      { src: '/images/gallery/tank-06.jpg', category: 'Assembly', label: 'Hardware Workbench' },
+      { src: '/images/gallery/tank-01.jpg', category: 'Bench', label: 'Testing Rig' },
+      { src: '/images/gallery/tank-04.jpg', category: 'Bench', label: 'Wiring & Control Bench' }
+    ],
+    closingStatement:
+      'A hands-on exploration of robotics, embedded systems, and the intersection of software and physical engineering.',
+    relatedProjects: ['scriptbreak', 'dice-mobile-app']
   }
 ];

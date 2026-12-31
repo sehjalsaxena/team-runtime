@@ -7626,6 +7626,54 @@ html.lenis body {
   padding: 0.5rem;
 }
 
+.pj-photo-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pj-qr-card--photo {
+  padding: 0;
+  overflow: hidden;
+  align-items: stretch;
+  text-align: left;
+  gap: 0;
+}
+
+.pj-qr-card--photo img {
+  max-width: none;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  padding: 0;
+  background: #170404;
+  border-radius: 0;
+  display: block;
+}
+
+.pj-qr-card--photo .pj-qr-cap {
+  padding: 0.75rem 0.9rem;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.pj-specs-grid {
+  margin-bottom: 2rem;
+}
+
+.pj-stack-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+@media (max-width: 810px) {
+  .pj-photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pj-stack-groups {
+    grid-template-columns: 1fr;
+  }
+}
+
 .pj-qr-cap {
   display: flex;
   flex-direction: column;
@@ -11431,6 +11479,17 @@ html.rntm-boot-lock body {
   .pj-qr-card img {
     padding: 0.35rem;
     border-radius: 6px;
+  }
+  .pj-qr-card--photo {
+    padding: 0;
+    gap: 0;
+  }
+  .pj-qr-card--photo img {
+    padding: 0;
+    border-radius: 0;
+  }
+  .pj-qr-card--photo .pj-qr-cap {
+    padding: 0.6rem 0.7rem;
   }
   .pj-qr-cap {
     font-size: 0.76rem;
