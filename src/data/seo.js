@@ -316,7 +316,7 @@ export function getSeoForPath(pathname, siteUrlOverride) {
       const achSummary = member.slug === 'deepak-rawat' ? ' RAKSHAM AI Top 30 finalist at IIT Delhi.' : '';
       return {
         ...base,
-        title: `${member.name} | ${teamStatus} @ Runtime`,
+        title: `${member.name} | ${teamStatus} at Runtime`,
         description: trimDesc(
           `${member.name} (${cardRole}) at Team Runtime. ${member.shortIntro}${achSummary}`
         ),
