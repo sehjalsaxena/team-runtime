@@ -82,7 +82,7 @@
 }
 
 .item {
-  width: calc(var(--item-width) * var(--item-size-x));
+  width: calc(var(--item-width) * var(--item-size-x) * var(--lat-scale, 1));
   height: calc(var(--item-height) * var(--item-size-y));
   position: absolute;
   top: -999px;

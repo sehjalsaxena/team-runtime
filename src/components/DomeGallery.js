@@ -88,6 +88,7 @@ export function createDomeGallery({
   sphere.className = 'sphere';
 
   const items = buildItems(images, segments);
+  const unitDeg = 360 / segments / 2;
   items.forEach((it) => {
     const item = document.createElement('div');
     item.className = 'item';
@@ -100,6 +101,10 @@ export function createDomeGallery({
     item.style.setProperty('--offset-y', String(it.y));
     item.style.setProperty('--item-size-x', String(it.sizeX));
     item.style.setProperty('--item-size-y', String(it.sizeY));
+    // Shrink width by the cosine of the tile's outer latitude so polar rows never clip neighbors.
+    const latDeg = Math.abs(unitDeg * (it.y - (it.sizeY - 1) / 2));
+    const outerLatRad = (Math.min(78, latDeg + unitDeg * it.sizeY * 0.5) * Math.PI) / 180;
+    item.style.setProperty('--lat-scale', Math.cos(outerLatRad).toFixed(4));
 
     const tile = document.createElement('div');
     tile.className = 'item__image';
