@@ -3,7 +3,7 @@ import { TEAM_MEMBERS_ORDERED } from './team.js';
 import { ACHIEVEMENTS } from './achievements.js';
 import { SITE_CONFIG } from './site.js';
 
-export const DEFAULT_SITE_URL = 'https://teamruntime.pages.dev';
+export const DEFAULT_SITE_URL = 'https://runtime.pages.dev';
 export const SITE_NAME = 'Team Runtime';
 export const SITE_SHORT_NAME = 'runtime';
 export const SITE_LOCALE = 'en_IN';

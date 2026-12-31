@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://teamruntime.pages.dev/sitemap.xml
+Sitemap: https://runtime.pages.dev/sitemap.xml
