@@ -62,6 +62,9 @@ export const ACHIEVEMENTS = [
     date: 'Chitkara University',
     category: 'Institutional',
     placement: 'Institutional Project',
+    imageUrl: '/images/achievements/dice-platform-banner.jpg',
+    imageAlt: 'DICE Platform — Mobile App and Website',
+    imagePosition: 'center center',
     members: ['Sehjal Saxena', 'Sambhav Jain', 'Deepak Rawat'],
     description:
       'Institutional digital platform initiative for the Department of Interdisciplinary Courses in Engineering (DICE), Chitkara University.',

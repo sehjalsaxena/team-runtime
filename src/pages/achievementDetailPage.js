@@ -90,7 +90,11 @@ export function renderAchievementDetailPage({ id }) {
           { className: 'ach-media' },
           el('img', {
             className: 'ach-media__img',
-            attrs: { src: entry.imageUrl, alt: entry.imageAlt || entry.event },
+            attrs: {
+              src: entry.imageUrl,
+              alt: entry.imageAlt || entry.event,
+              style: entry.imagePosition ? `object-position: ${entry.imagePosition};` : '',
+            },
           })
         )
       : null

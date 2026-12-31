@@ -31,7 +31,12 @@ export function renderAchievementsPage() {
             entry.imageUrl
               ? el('img', {
                   className: 'ix2-img-photo',
-                  attrs: { src: entry.imageUrl, alt: entry.imageAlt || entry.event, loading: 'lazy' },
+                  attrs: {
+                    src: entry.imageUrl,
+                    alt: entry.imageAlt || entry.event,
+                    loading: 'lazy',
+                    style: entry.imagePosition ? `object-position: ${entry.imagePosition};` : '',
+                  },
                 })
               : null,
             el('span', { className: 'ix2-img-num mono', text: String(idx + 1).padStart(2, '0') }),
