@@ -7673,6 +7673,7 @@ html.lenis body {
 }
 
 .pj-contrib-item {
+  min-width: 0;
   padding-top: 1.25rem;
   border-top: 1px solid var(--rule-strong);
   text-decoration: none;
@@ -7701,6 +7702,7 @@ html.lenis body {
   line-height: 1.55;
   color: var(--muted);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 810px) {
@@ -8650,17 +8652,23 @@ html.lenis body {
   margin-top: 5rem;
   padding-top: 2.5rem;
   border-top: 1px solid var(--rule);
-  max-width: 960px;
+  max-width: 1120px;
 }
 
 .ct-channels__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.75rem;
+  gap: 1.75rem 2rem;
   margin-top: 1.25rem;
 }
 
-@media (max-width: 980px) {
+.ct-channels__grid .pj-contrib-role.mono {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1120px) {
   .ct-channels__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
