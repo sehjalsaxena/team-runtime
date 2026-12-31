@@ -311,13 +311,14 @@ export function getSeoForPath(pathname, siteUrlOverride) {
     const slug = decodeURIComponent(norm.slice('/team/'.length));
     const member = TEAM_MEMBERS_ORDERED.find((m) => m.slug === slug);
     if (member) {
-      const displayRole = member.role || member.profileRole;
+      const cardRole = member.role || member.profileRole;
+      const teamStatus = member.teamRole || 'Team Member';
       const achSummary = member.slug === 'deepak-rawat' ? ' RAKSHAM AI Top 30 finalist at IIT Delhi.' : '';
       return {
         ...base,
-        title: `${member.name} - ${displayRole} | Team Runtime`,
+        title: `${member.name} | ${teamStatus} @ Runtime`,
         description: trimDesc(
-          `${member.name} (${member.profileRole || member.role}) at Team Runtime. ${member.shortIntro}${achSummary}`
+          `${member.name} (${cardRole}) at Team Runtime. ${member.shortIntro}${achSummary}`
         ),
         ogType: 'profile',
         priority: '0.8',
