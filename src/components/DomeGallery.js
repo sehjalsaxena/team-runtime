@@ -336,98 +336,78 @@ export function createDomeGallery({
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
 
+  let closing = false;
   const closeEnlarged = () => {
-    if (performance.now() - openStartedAt < 250) return;
+    if (closing || performance.now() - openStartedAt < 180) return;
     const el = focusedEl;
     if (!el) return;
     const parent = el.parentElement;
     const overlayEl = viewer.querySelector('.enlarge');
     if (!overlayEl) return;
+    closing = true;
     const refDiv = parent.querySelector('.item__image--reference');
     const originalPos = originalTilePos;
-    if (!originalPos) {
+
+    // Fade scrim and close button immediately in sync with the closing image.
+    root.removeAttribute('data-enlarging');
+
+    const finalizeClose = () => {
       overlayEl.remove();
+      originalTilePos = null;
       if (refDiv) refDiv.remove();
+      parent.style.transition = 'none';
       parent.style.setProperty('--rot-y-delta', '0deg');
       parent.style.setProperty('--rot-x-delta', '0deg');
       el.style.visibility = '';
       el.style.zIndex = '0';
       focusedEl = null;
-      root.removeAttribute('data-enlarging');
       opening = false;
-      unlockScroll();
+      closing = false;
+      requestAnimationFrame(() => {
+        parent.style.transition = '';
+      });
+      if (!dragging) {
+        scrollLocked = false;
+        document.body.classList.remove('dg-scroll-lock');
+        onMotionChange?.(false);
+      }
+    };
+
+    if (!originalPos) {
+      finalizeClose();
       return;
     }
-    const currentRect = overlayEl.getBoundingClientRect();
-    const rootRect = root.getBoundingClientRect();
-    const originalRel = {
-      left: originalPos.left - rootRect.left,
-      top: originalPos.top - rootRect.top,
-      width: originalPos.width,
-      height: originalPos.height,
+
+    const closeMs = Math.max(260, Math.round(enlargeTransitionMs * 0.85));
+    const currentLeft = parseFloat(overlayEl.style.left) || 0;
+    const currentTop = parseFloat(overlayEl.style.top) || 0;
+    const currentW = overlayEl.offsetWidth || originalPos.width;
+    const currentH = overlayEl.offsetHeight || originalPos.height;
+    const mainR = mainEl.getBoundingClientRect();
+    const tx = (originalPos.left - mainR.left) - currentLeft;
+    const ty = (originalPos.top - mainR.top) - currentTop;
+    const sx = originalPos.width / currentW;
+    const sy = originalPos.height / currentH;
+
+    let finished = false;
+    const onDone = (ev) => {
+      if (ev && ev.target !== overlayEl) return;
+      if (ev && ev.propertyName !== 'transform') return;
+      if (finished) return;
+      finished = true;
+      overlayEl.removeEventListener('transitionend', onDone);
+      finalizeClose();
     };
-    const overlayRel = {
-      left: currentRect.left - rootRect.left,
-      top: currentRect.top - rootRect.top,
-      width: currentRect.width,
-      height: currentRect.height,
-    };
-    const animatingOverlay = document.createElement('div');
-    animatingOverlay.className = 'enlarge-closing';
-    animatingOverlay.style.cssText = `position:absolute;left:${overlayRel.left}px;top:${overlayRel.top}px;width:${overlayRel.width}px;height:${overlayRel.height}px;z-index:9999;border-radius:var(--enlarge-radius,22px);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:all ${enlargeTransitionMs}ms ease-out;pointer-events:none;margin:0;transform:none;`;
-    const originalImg = overlayEl.querySelector('img');
-    if (originalImg) {
-      const cloned = originalImg.cloneNode();
-      cloned.style.cssText = 'width:100%;height:100%;object-fit:cover;';
-      animatingOverlay.appendChild(cloned);
-    }
-    overlayEl.remove();
-    root.appendChild(animatingOverlay);
-    void animatingOverlay.getBoundingClientRect();
+    overlayEl.addEventListener('transitionend', onDone);
+    setTimeout(() => {
+      if (!finished) onDone();
+    }, closeMs + 60);
+
+    overlayEl.style.transition = `transform ${closeMs}ms cubic-bezier(0.4, 0, 0.2, 1), opacity ${Math.round(closeMs * 0.8)}ms ease ${Math.round(closeMs * 0.2)}ms`;
     requestAnimationFrame(() => {
-      animatingOverlay.style.left = `${originalRel.left}px`;
-      animatingOverlay.style.top = `${originalRel.top}px`;
-      animatingOverlay.style.width = `${originalRel.width}px`;
-      animatingOverlay.style.height = `${originalRel.height}px`;
-      animatingOverlay.style.opacity = '0';
+      overlayEl.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${isFinite(sx) && sx > 0 ? sx : 1}, ${isFinite(sy) && sy > 0 ? sy : 1})`;
+      overlayEl.style.opacity = '0';
     });
-    animatingOverlay.addEventListener(
-      'transitionend',
-      () => {
-        animatingOverlay.remove();
-        originalTilePos = null;
-        if (refDiv) refDiv.remove();
-        parent.style.transition = 'none';
-        el.style.transition = 'none';
-        parent.style.setProperty('--rot-y-delta', '0deg');
-        parent.style.setProperty('--rot-x-delta', '0deg');
-        requestAnimationFrame(() => {
-          el.style.visibility = '';
-          el.style.opacity = '0';
-          el.style.zIndex = '0';
-          focusedEl = null;
-          root.removeAttribute('data-enlarging');
-          requestAnimationFrame(() => {
-            parent.style.transition = '';
-            el.style.transition = 'opacity 300ms ease-out';
-            requestAnimationFrame(() => {
-              el.style.opacity = '1';
-              setTimeout(() => {
-                el.style.transition = '';
-                el.style.opacity = '';
-                opening = false;
-                if (!dragging && root.getAttribute('data-enlarging') !== 'true') {
-                  scrollLocked = false;
-                  document.body.classList.remove('dg-scroll-lock');
-                  onMotionChange?.(false);
-                }
-              }, 300);
-            });
-          });
-        });
-      },
-      { once: true }
-    );
   };
 
   scrim.addEventListener('click', closeEnlarged);
@@ -438,7 +418,7 @@ export function createDomeGallery({
   window.addEventListener('keydown', onKeyDown);
 
   const openItemFromElement = (el) => {
-    if (opening) return;
+    if (opening || closing) return;
     opening = true;
     openStartedAt = performance.now();
     onMotionChange?.(true);
@@ -482,83 +462,61 @@ export function createDomeGallery({
     el.style.visibility = 'hidden';
     el.style.zIndex = '0';
 
-    const overlayEl = document.createElement('div');
-    overlayEl.className = 'enlarge';
-    overlayEl.style.position = 'absolute';
-    overlayEl.style.left = `${frameR.left - mainR.left}px`;
-    overlayEl.style.top = `${frameR.top - mainR.top}px`;
-    overlayEl.style.width = `${frameR.width}px`;
-    overlayEl.style.height = `${frameR.height}px`;
-    overlayEl.style.opacity = '0';
-    overlayEl.style.zIndex = '30';
-    overlayEl.style.willChange = 'transform, opacity';
-    overlayEl.style.transformOrigin = 'top left';
-    overlayEl.style.transition = `transform ${enlargeTransitionMs}ms ease, opacity ${enlargeTransitionMs}ms ease`;
-
     const rawSrc = parent.dataset.src || el.querySelector('img')?.src || '';
     const sourceImg = el.querySelector('img');
     const natW = sourceImg?.naturalWidth || 0;
     const natH = sourceImg?.naturalHeight || 0;
+
+    let targetW = frameR.width;
+    let targetH = frameR.height;
+    if (natW > 0 && natH > 0) {
+      const pad = mainR.width < 640 ? 28 : 64;
+      const maxW = Math.max(200, mainR.width - pad);
+      const maxH = Math.max(200, mainR.height - (mainR.width < 640 ? 110 : 64));
+      const fitScale = Math.min(1, maxW / natW, maxH / natH);
+      targetW = Math.round(natW * fitScale);
+      targetH = Math.round(natH * fitScale);
+    } else if (openedImageWidth && openedImageHeight) {
+      targetW = parseFloat(openedImageWidth) || frameR.width;
+      targetH = parseFloat(openedImageHeight) || frameR.height;
+    }
+
+    const targetLeft = frameR.left - mainR.left + (frameR.width - targetW) / 2;
+    const targetTop = frameR.top - mainR.top + (frameR.height - targetH) / 2;
+
+    const overlayEl = document.createElement('div');
+    overlayEl.className = 'enlarge';
+    overlayEl.style.position = 'absolute';
+    overlayEl.style.left = `${targetLeft}px`;
+    overlayEl.style.top = `${targetTop}px`;
+    overlayEl.style.width = `${targetW}px`;
+    overlayEl.style.height = `${targetH}px`;
+    overlayEl.style.opacity = '0';
+    overlayEl.style.zIndex = '30';
+    overlayEl.style.willChange = 'transform, opacity';
+    overlayEl.style.transformOrigin = 'top left';
+
     const imgEl = document.createElement('img');
     imgEl.src = rawSrc;
     overlayEl.appendChild(imgEl);
     viewer.appendChild(overlayEl);
 
-    const tx0 = tileR.left - frameR.left;
-    const ty0 = tileR.top - frameR.top;
-    const sx0 = tileR.width / frameR.width;
-    const sy0 = tileR.height / frameR.height;
-    overlayEl.style.transform = `translate(${tx0}px, ${ty0}px) scale(${isFinite(sx0) && sx0 > 0 ? sx0 : 1}, ${isFinite(sy0) && sy0 > 0 ? sy0 : 1})`;
+    const tx0 = (tileR.left - mainR.left) - targetLeft;
+    const ty0 = (tileR.top - mainR.top) - targetTop;
+    const sx0 = tileR.width / targetW;
+    const sy0 = tileR.height / targetH;
+    overlayEl.style.transition = 'none';
+    overlayEl.style.transform = `translate3d(${tx0}px, ${ty0}px, 0) scale(${isFinite(sx0) && sx0 > 0 ? sx0 : 1}, ${isFinite(sy0) && sy0 > 0 ? sy0 : 1})`;
+    void overlayEl.offsetWidth;
 
-    setTimeout(() => {
+    const openMs = Math.max(360, enlargeTransitionMs);
+    overlayEl.style.transition = `transform ${openMs}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${Math.round(openMs * 0.5)}ms ease`;
+    requestAnimationFrame(() => {
       if (!overlayEl.parentElement) return;
       overlayEl.style.opacity = '1';
-      overlayEl.style.transform = 'translate(0px, 0px) scale(1, 1)';
+      overlayEl.style.transform = 'translate3d(0px, 0px, 0) scale(1, 1)';
       root.setAttribute('data-enlarging', 'true');
-    }, 16);
-
-    const useNaturalSize = natW > 0 && natH > 0;
-    if (useNaturalSize || openedImageWidth || openedImageHeight) {
-      const onFirstEnd = (ev) => {
-        if (ev.propertyName !== 'transform') return;
-        overlayEl.removeEventListener('transitionend', onFirstEnd);
-        const prevTransition = overlayEl.style.transition;
-        overlayEl.style.transition = 'none';
-        let tempWidth = openedImageWidth || `${frameR.width}px`;
-        let tempHeight = openedImageHeight || `${frameR.height}px`;
-        if (useNaturalSize) {
-          const pad = mainR.width < 640 ? 28 : 64;
-          const maxW = Math.max(200, mainR.width - pad);
-          const maxH = Math.max(200, mainR.height - (mainR.width < 640 ? 110 : 64));
-          const fitScale = Math.min(1, maxW / natW, maxH / natH);
-          tempWidth = `${Math.round(natW * fitScale)}px`;
-          tempHeight = `${Math.round(natH * fitScale)}px`;
-        }
-        overlayEl.style.width = tempWidth;
-        overlayEl.style.height = tempHeight;
-        const newRect = overlayEl.getBoundingClientRect();
-        overlayEl.style.width = `${frameR.width}px`;
-        overlayEl.style.height = `${frameR.height}px`;
-        void overlayEl.offsetWidth;
-        overlayEl.style.transition = `left ${enlargeTransitionMs}ms ease, top ${enlargeTransitionMs}ms ease, width ${enlargeTransitionMs}ms ease, height ${enlargeTransitionMs}ms ease`;
-        const centeredLeft = frameR.left - mainR.left + (frameR.width - newRect.width) / 2;
-        const centeredTop = frameR.top - mainR.top + (frameR.height - newRect.height) / 2;
-        requestAnimationFrame(() => {
-          overlayEl.style.left = `${centeredLeft}px`;
-          overlayEl.style.top = `${centeredTop}px`;
-          overlayEl.style.width = tempWidth;
-          overlayEl.style.height = tempHeight;
-        });
-        overlayEl.addEventListener(
-          'transitionend',
-          () => {
-            overlayEl.style.transition = prevTransition;
-          },
-          { once: true }
-        );
-      };
-      overlayEl.addEventListener('transitionend', onFirstEnd);
-    }
+    });
   };
 
   const onTileActivate = (e) => {
